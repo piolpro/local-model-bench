@@ -55,17 +55,10 @@ def markdown_comparison(items):
 
 
 def _sse_lines(response):
-    data = b""
-    while True:
-        chunk = response.read(1)
-        if not chunk:
-            break
-        data += chunk
-        if chunk == b"\n":
-            line = data.decode("utf-8", "replace").strip()
-            data = b""
-            if line.startswith("data:"):
-                yield line[5:].strip()
+    for raw in response:
+        line = raw.decode("utf-8", "replace").strip()
+        if line.startswith("data:"):
+            yield line[5:].strip()
 
 
 def benchmark_chat_completion(base_url, model, prompt, max_tokens=128, timeout=120):

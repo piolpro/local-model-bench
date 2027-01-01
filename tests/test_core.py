@@ -22,5 +22,14 @@ class BenchTests(unittest.TestCase):
         self.assertIn("| q4 |", table)
         self.assertIn("Tokens/s", table)
 
+    def test_final_stream_event_without_newline(self):
+        from io import BytesIO
+        from unittest.mock import patch
+        from local_model_bench.core import benchmark_chat_completion
+        stream = BytesIO(b': heartbeat\r\n\r\ndata: {"choices":[{"delta":{"content":"hi"}}]}')
+        with patch("urllib.request.urlopen", return_value=stream):
+            result = benchmark_chat_completion("http://localhost", "demo", "hello")
+        self.assertEqual(result["completion_chars"], 2)
+
 if __name__ == "__main__":
     unittest.main()
